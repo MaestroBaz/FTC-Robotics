@@ -10,9 +10,15 @@ Compiled 2026-11-01, checked against the manual 2026-11-07 (issue 42). Sources: 
 - Match: AUTO 30 s, 8 s transition, TELEOP 2:00. No formal endgame. NECTAR goes into FLOWERS only in the last 60 s (G410, MAJOR FOUL per NECTAR).
 - Points (Table 10-2): LEAVE 3 (AUTO). PARK 5, in AUTO and again in TELEOP. LEAVE is judged at the end of AUTO, so a robot parked touching the wall loses LEAVE (Q&A 21). HIVE TIP 20 in AUTO or TELEOP. Ranking points: SWARM, POLLINATOR 1, POLLINATOR 2 (non-Championship thresholds 16 points, 4 tips, 7 tips).
 - AprilTags (CM 9.9): 36h11 family, 3.25 in, in clusters of 4 on the bottom of each CELL, facing down toward the tiles. Purpose: navigation and targeting. IDs (Figure 9-17): red far 30-33, red audience 34-37, blue audience 38-41, blue far 42-45.
+- LEAVE and PARK, the rule text (CM 10.5.4): LEAVE means the robot "is no longer contacting the perimeter wall". PARK means it is "at least partially in the LOADING ZONE". Both are judged at the end of AUTO. A robot that ends partly inside its LOADING ZONE and off the wall earns both: 8 points.
+- Staging (CM 10.3.1): 4 POLLEN in each FLOWER, 4 in each GARDEN, 4 preloaded in each robot. 3 NECTAR in each upward CELL, 5 in each ALLIANCE AREA.
+- HIVE calibration (Event Field Setup Guide 12): a HIVE tips with 8 POLLEN, or with 3 POLLEN + 3 NECTAR, in the upward CELL. Software impact: our 4 preloads + the 4 GARDEN POLLEN make one HIVE TIP (20 points) in AUTO.
+- Field layout (Event Field Setup Guide 6 and 8): 144 x 144 in, 6 x 6 tiles of 24 in. Columns A to F from the RED wall (A to C = red side), rows 1 to 6 from the audience. Red LOADING ZONE on tile A5 (11 in deep, against the red wall), blue on F2. Red GARDEN on tile A1 (4 POLLEN in a line along the audience wall, from the corner), blue on F6. FLOWERS on the perimeter at about seam 2 of the red wall and seam W of the rear wall, and the 180-degree images on the blue side. HIVE frame in the 4 center tiles.
+- The field is point-symmetric, not mirrored: BLUE is RED turned 180 degrees around the center. An AUTO path for BLUE is the RED path turned, not flipped left to right.
 - No randomization found this season (fixed staging, CM 10.3.1). Software impact: vision is optional. Encoders, IMU, and launcher velocity control matter more than a camera this year.
 
 Sources:
+- Event Field Setup Guide V1.0 (tile coordinates, tape, staging, HIVE calibration): https://ftc-resources.firstinspires.org/ftc/archive/2027/field/eventfieldguide
 - https://ftc-resources.firstinspires.org/ftc/game/manual-08
 - https://ftc-resources.firstinspires.org/ftc/game/manual-09
 - https://ftc-resources.firstinspires.org/ftc/game/manual-10
@@ -29,6 +35,9 @@ Sources:
 - R901/R904: One Driver Station (REV Driver Hub recommended). Wired gamepads only.
 - G305 / CM 10.3.3: Select an OpMode and press INIT before the match. An AUTO OpMode needs the 30 s timer enabled on the Driver Station. Tip: `@Autonomous(preselectTeleOp = "Main TeleOp")` loads the TeleOp for the drivers after AUTO.
 - G304.H, the rule text: the robot is "fully motionless following completion of OpMode initialization". The rule covers the time after init finishes: from then on, nothing moves until START. Background threads started in init break this rule easily. Team policy is stricter: no movement during INIT at all, so the robot never moves before START.
+- G304 A to G: the robot starts fully on its own side (columns A to C for red), touching the perimeter wall, not in the LOADING ZONE, not touching a FLOWER, and touching exactly 4 preloaded POLLEN.
+- G402: in AUTO, disrupting the other alliance is a MAJOR FOUL. Crossing to their side (columns D to F for red) is called a risky strategy. Keep AUTO paths on our side.
+- R202.F and J: lights that flash faster than 5 Hz, or high-intensity lights left on, invite scrutiny, and the referee may ask the team to turn them off. Keep status lights at 4 Hz or slower.
 - G401: No driver interaction from countdown to end of AUTO except pressing start. G403: no powered movement during the transition. G404: no powered movement after TELEOP ends.
 
 Sources: https://ftc-resources.firstinspires.org/ftc/game/manual-11 (G304, G305, G401-G404), https://ftc-resources.firstinspires.org/ftc/game/manual-12 (R rules)
@@ -62,6 +71,8 @@ Sources:
 - REV Control Hub: main controller, built-in IMU (BHI260AP since Sept 2022), 4 motor ports, 6 servo ports, digital, analog, I2C, USB, Wi-Fi.
 - REV Expansion Hub: more ports. Hubs shipped after 2021-12-01 have no IMU. Use the Control Hub IMU.
 - REV Driver Hub: the Driver Station device. Gamepads plug in by USB.
+- Servo signal: the SDK sends a 600 us pulse at servo position 0 and 2400 us at 1 (PwmRange default, RobotCore 12.0). Devices that read a servo pulse map onto this range.
+- goBILDA RGB Indicator Light (3118-0808-0002): a status light on a servo port, configured as type Servo. Below 1100 us (position 0.278) it is off, above 1900 us (0.722) solid white, and between them it walks through the colors. Daisy-chained lights act as one.
 - Firmware: use REV Hardware Client 2 (Windows 10/11, macOS 15+, Ubuntu 24.04). The original Hardware Client is end of life. Devices need 26.x.x firmware. Devices on 2025 or older firmware go through Recovery Mode first.
 
 Links:

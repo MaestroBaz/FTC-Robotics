@@ -3,7 +3,7 @@
 ## The 3 rules
 
 1. One loop. No threads. No `sleep()` inside TeleOp.
-2. Two kinds of files: `Robot.java` holds hardware. OpModes hold behavior.
+2. Three kinds of files: `Constants.java` holds every number and name we tune. `Robot.java` holds hardware. OpModes hold behavior.
 3. Every change goes through a pull request. You merge only code you explain line by line.
 
 ## Java we use
@@ -14,7 +14,7 @@
 | `if / else`, `while`, `for`, `switch` | Logic and state machines |
 | Methods with parameters and return values | Name each action: `drive()`, `launcherOn()` |
 | `private` fields, `public` methods | Hardware hidden inside Robot.java, actions exposed |
-| `final` constants in CAPS | `LAUNCH_VELOCITY`, tuned in one place |
+| `final` constants in CAPS | `LAUNCH_VELOCITY`, all in `Constants.java`: tuned in one place |
 | `enum` | States in a state machine |
 | `ElapsedTime` | Timing without sleep |
 | `extends LinearOpMode` | The one inheritance we use. It makes an OpMode |
@@ -49,6 +49,7 @@ Keep one flat folder this season. Subfolders change the `package` line and add i
 
 ```
 teamcode/
+  Constants.java                (every tuned number, direction and config name)
   Robot.java
   MainTeleOp.java
   LeaveAndPark.java
